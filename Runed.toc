@@ -1,0 +1,9 @@
+## Interface: 16001
+## Title: Runed
+## Notes: Makes enchanting faster. The "replace enchant" prompt opens with its Yes button directly below the Enchant button. With the Double-click box on, it opens on the Enchant button: click two times to enchant.
+## Author: Cody
+## Version: 0.1.0
+## SavedVariables: RunedDB
+
+Core.lua
+Runed.lua
