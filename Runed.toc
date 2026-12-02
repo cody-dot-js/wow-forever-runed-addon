@@ -1,8 +1,8 @@
 ## Interface: 16001
 ## Title: Runed
-## Notes: Makes enchanting faster. The "replace enchant" prompt opens with its Yes button directly below the Enchant button. With the Double-click box on, it opens on the Enchant button: click two times to enchant.
+## Notes: A confirm prompt opens next to the button that you clicked: the prompt to replace an enchant, and the buyout, bid, and cancel prompts of the auction house. A Double-click box at the Enchant button puts Yes on that button.
 ## Author: Cody
-## Version: 0.1.0
+## Version: 0.2.0
 ## SavedVariables: RunedDB
 
 Core.lua

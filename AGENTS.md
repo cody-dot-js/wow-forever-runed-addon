@@ -28,10 +28,10 @@ Read [README.md](README.md) first: **How it works** and **Design rules**.
 - A change that a player sees gets a check in `tests/addon_test.lua`, through the fake game API. If the add-on calls a new game API, add it to `tests/fake_game.lua`.
 - Run `luajit tests/run.lua` after each change. Each file must print `ok`.
 - A new test must be able to fail: break the code, see the test fail, then restore the code.
-- Act only on the replace prompt (`Core.IsPrompt`), and only while the profession window shows an enchant. Do not move a different prompt of the game.
+- Move only the prompts in `Core.KINDS`. Add a prompt there only if the player opens it with a click. Never add a prompt that another player or the game can open, such as an invite, a duel, or a trade: below the cursor it can get a click by accident.
 - Do not accept the prompt from the add-on (`StaticPopup_OnClick`, `C_Item.ReplaceEnchant`): the game blocks it and the enchant fails. Only move the prompt.
 - "Double-click" is off until the player sets the box. Do not change this default.
-- Keep the `OnUpdate` script on the box, so that it stops with the box. A hook on `StaticPopup_Show` does not run for this prompt on this client.
+- Keep each `OnUpdate` script on a child of its window, so that it stops with the window. A hook on `StaticPopup_Show` does not run for these prompts on this client.
 - Do not write to a field of a frame of the game, and do not change a CVar.
 - The source of the game UI for a client build is on wago.tools (search `Blizzard_Professions` and `Blizzard_StaticPopup` in the files of the build). Read it before you change how the button or the prompt is found.
 - A new add-on file goes in `Runed.toc` and in the file list in `tools/package.sh`. A new file that is not for the game goes in `.gitattributes`.

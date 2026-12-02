@@ -1,16 +1,16 @@
 # Runed
 
-A World of Warcraft add-on for the **WoW Forever** client. It makes enchanting faster: less mouse travel for each enchant that replaces an old one.
+A World of Warcraft add-on for the **WoW Forever** client. A confirm prompt opens next to the button that you clicked, not at the top of the screen.
 
 ## What it does
 
-When you enchant an item that has an enchant, the game asks "Do you want to replace ...?" in a prompt at the top of the screen. The Enchant button is at the bottom of the profession window.
+The game shows each confirm prompt at the top of the screen. The button that you clicked can be far from it: Enchant at the bottom of the profession window, Buyout at the bottom of the auction house.
 
-- **Prompt at the button.** The prompt opens with its **Yes** button directly below the Enchant button. If there is no room, the prompt stays on the screen.
-- **Double-click box.** A box next to the Enchant button. With the box on, the prompt opens with its **Yes** button on the Enchant button: click two times in the same place to replace an enchant. The box is off until you set it, and the game keeps your choice.
-- **Only for enchants from the profession window.** The box shows only while the button has the text "Enchant". At other times the add-on does nothing.
+- **Prompt at the button.** The prompt opens with its accept button directly below the cursor. The cursor is still on the button that you clicked. If there is no room, the prompt stays on the screen.
+- **Which prompts.** The prompt to replace an enchant, and the buyout, bid, and cancel prompts of the auction house. Other prompts, such as an invite or a duel, stay at the top: a prompt that opens below the cursor can get a click by accident.
+- **Double-click box.** A box next to the Enchant button. With the box on, the enchant prompt opens with its **Yes** button at the cursor: click two times in the same place to replace an enchant. The box is off until you set it, and the game keeps your choice. The auction house has no double-click.
 
-`/runed` prints the state of the add-on in chat: the box, the last action, and the prompts that are open. Use it to find a fault.
+`/runed` prints the state of the add-on in chat: the box, the last prompt that it moved, and the prompts that are open. Use it to find a fault.
 
 ## Install
 
@@ -65,19 +65,21 @@ Coding agents: see [AGENTS.md](AGENTS.md).
 
 ## How it works
 
-While the box is visible, the add-on looks each frame at the prompts that the game shows (`StaticPopup_ForEachShownDialog`). It finds the replace prompt by its name or its text, and moves it one time:
+`Core.KINDS` lists the prompts by name. A client with a different name for a prompt is found by the text of the prompt.
 
-- box on: a new anchor for the prompt, with its Yes button on the Enchant button (`ProfessionsFrame.CraftingPage.CreateButton`);
-- box off: a new anchor for the prompt, with its Yes button below the Enchant button.
+Two triggers find a prompt:
 
-The add-on does not accept the prompt. The game blocks that call from an add-on ("Interface action failed because of an AddOn"): only your click can accept.
+- The game tells when a prompt opens (`PopupEventManager`, `PopupOpened`). This costs nothing while no prompt opens.
+- A frame check reads the open prompts (`StaticPopup_ForEachShownDialog`) each frame, but only while the profession window shows an enchant or the auction house is open. It moves a prompt that the first trigger did not move.
 
-The game loads its profession window on demand, so the add-on makes the box when that window loads.
+The add-on then sets one anchor on the prompt, from the cursor position and the place of the accept button in the prompt.
+
+The add-on does not accept a prompt. The game blocks that call from an add-on ("Interface action failed because of an AddOn"): only your click can accept.
 
 ## Limits
 
-- **No automatic accept.** The game does not let an add-on accept the prompt.
-- **An item from your bags.** While the profession window shows an enchant, a prompt to replace an enchant from another source, such as a weapon oil, moves too.
+- **No automatic accept.** The game does not let an add-on accept a prompt.
+- **Prompts of other add-ons.** Only prompts of the game move. A window that an add-on draws for a purchase stays where it is.
 - **English text.** The label and the tooltip of the box are in English.
 - **Client.** The frame names are from build 1.60.1.71139. If a patch moves them, the add-on shows no box and does nothing.
 
@@ -86,8 +88,8 @@ The game loads its profession window on demand, so the add-on makes the box when
 | File | Purpose |
 | --- | --- |
 | `Runed.toc` | The add-on manifest. |
-| `Core.lua` | The pure core: the state of the box, the decision for a prompt, the offset of the prompt. It does not touch the game API. |
-| `Runed.lua` | The edges: makes the box, and moves the prompt. |
+| `Core.lua` | The pure core: the list of prompts, the state of the box, the place of a prompt. It does not touch the game API. |
+| `Runed.lua` | The edges: makes the box, finds a prompt, and moves it. |
 | `tools/package.sh` | Builds and validates the release zip. |
 | `tests/` | The tests. Not part of the release zip. |
 
@@ -122,7 +124,7 @@ This writes `dist/Runed-<version>.zip` from the last commit. To publish a releas
 
 - **Pure core, effects at the edges.** Decisions are in `Core.lua` as functions of their arguments. `Runed.lua` calls them.
 - **Reuse before you build.** The prompt, its buttons, and the checkbox template are the game's own.
-- **Keep the hot path lean.** The `OnUpdate` script is on the box, so it runs only while the profession window shows an enchant. A frame with no new prompt reads one short list and makes no garbage.
+- **Keep the hot path lean.** With no window open, the add-on runs only when a prompt opens. The frame check is on a child of each window, so it stops with the window. A frame with no new prompt reads one short list and makes no garbage.
 - **Validate at the boundary.** A saved state or a frame with a wrong shape gives no action and no error.
 - **Write less code.** No libraries and no options window.
 - **Prove it works.** Tests check what a player sees, and each test can fail.
